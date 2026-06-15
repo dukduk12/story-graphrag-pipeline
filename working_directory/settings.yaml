@@ -1,0 +1,76 @@
+concurrent_requests: 4 # LLM API 호출 시 동시에 실행할 최대 요청 수
+
+# [1] 텍스트 생성 및 데이터 추출에 사용할 LLM 모델 설정
+completion_models:
+  default_completion_model:
+    model_provider: anthropic     # LLM 제공자 (예: anthropic, openai 등)
+    model: claude-haiku-4-5       # 사용할 구체적인 모델명
+    api_key: ${GRAPHRAG_API_KEY}  # API 인증 키 (환경 변수 사용 가능)
+    rate_limit:
+      type: sliding_window        # 레이트 리밋 방식 (슬라이딩 윈도우)
+      requests_per_period: 40     # 지정된 주기당 최대 요청 수
+      period_in_seconds: 60       # 레이트 리밋 주기 (초 단위)
+    retry:
+      type: exponential_backoff   # API 요청 실패 시 재시도 방식 (지수 백오프)
+      max_retries: 10             # 최대 재시도 횟수
+      base_delay: 2.0             # 재시도 간격 기본 대기 시간 (초)
+
+# [2] 입력 텍스트를 분석 가능한 조각(Chunk)으로 나누는 방식 설정
+chunking:
+  type: tokens                    # 청크 분할 기준 (토큰 수 기준)
+  size: 400                       # 각 청크의 최대 토큰 수
+  overlap: 120                    # 청크 간 겹치는 토큰 수 (컨텍스트 유지용)
+
+# [3] 청크로부터 엔티티(개체) 및 관계를 식별하여 그래프를 추출 설정
+extract_graph:
+  completion_model_id: default_completion_model # 그래프 추출에 사용할 LLM 모델 ID
+  prompt: "prompts/extract_graph.txt"           # 그래프 추출 시 사용할 프롬프트 파일 경로
+  entity_types:                                 # 추출할 개체(Entity) 타입 목록 (인물관계도, 떡밥, 시대상 위주)
+    - character           # 인물 (주요 인물, 조연 등)
+    - faction             # 세력/단체 (가문, 학파, 비밀결사, 국가 등)
+    - foreshadowing       # 떡밥/복선 (반복 등장 상징, 미해결 비밀, 암시, 예언, 수상한 대사, 설명되지 않은 사건)
+    - historical_context   # 시대상/배경 (세계관의 과거 사건, 시대적 규칙, 계급 구조, 전쟁, 왕조, 사회 제도)
+    - location            # 장소/공간 (주요 사건 발생지, 지리 정보)
+    - event               # 핵심 사건 (과거/현재의 주요 사건)
+    - item                # 중요 아이템 (줄거리에 영향을 미치는 단서, 도구)
+  max_gleanings: 1                              # 정보 누락 방지를 위한 재추출(gleaning) 최대 횟수
+
+# [4] 식별된 엔티티 및 관계에 대한 요약 설명을 생성 설정
+summarize_descriptions:
+  completion_model_id: default_completion_model # 설명 요약에 사용할 LLM 모델 ID
+  prompt: "prompts/summarize_descriptions.txt"  # 설명 요약에 사용할 프롬프트 파일 경로
+  max_length: 700                               # 요약 결과의 최대 길이 (토큰 수)
+
+# [5] 엔티티 관련 클레임(주장/사실 정보)을 추출할지 여부를 설정.
+extract_claims:
+  enabled: false                                # 현재 비활성화됨
+
+# [6] 엔티티 그래프의 커뮤니티(그룹)별 보고서를 작성하는 기능 설정.
+community_reports:
+  enabled: false                                # 현재 비활성화됨
+
+# [7] 입력 데이터 유형을 정의
+input:
+  type: text                                    # 일반 텍스트 데이터 입력
+
+# [8] 입력 문서가 저장될 공간을 지정.
+input_storage:
+  type: file                                    # 파일 스토리지 사용
+  base_dir: "input"                             # 입력 폴더 경로
+
+# [9] 최종 인덱싱 결과물이 저장될 공간을 지정.
+output_storage:
+  type: file                                    # 파일 스토리지 사용
+  base_dir: "output"                            # 출력 폴더 경로
+
+# [10] 파이프라인 수행 과정의 로그 및 실행 보고서를 기록할 위치.
+reporting:
+  type: file                                    # 파일 스토리지 사용
+  base_dir: "logs"                              # 로그 폴더 경로
+
+# [11] API 응답 등을 캐싱하여 비용과 시간을 절약하는 설정.
+cache:
+  type: json                                    # JSON 형식으로 캐시 저장
+  storage:
+    type: file                                  # 파일 스토리지 사용
+    base_dir: "cache"                           # 캐시 폴더 경로

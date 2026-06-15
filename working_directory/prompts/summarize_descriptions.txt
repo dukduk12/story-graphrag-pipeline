@@ -1,0 +1,43 @@
+You are summarizing entity and relationship descriptions extracted from story settings and world-building documents.
+
+Create a concise but information-rich summary.
+
+For characters, include:
+- identity, role in the story, and primary motivations
+- aliases, titles, or secrets they hold
+- key relationships (allies, rivals, emotional bonds) and conflicts
+
+For factions, include:
+- members, hierarchy, and core agenda or goals
+- allies, enemies, and their role/status in the world setting
+
+For foreshadowing (plot hooks/mysteries), include:
+- what the mystery, secret, or hook is
+- who is connected to it or knows about it
+- how it affects the plot or character motivations
+
+For historical_context (era/setting background), include:
+- what the social system, era rule, law, or cultural background is
+- how it constraints or shapes the characters and factions
+- key historical milestones or taboos
+
+For locations, include:
+- what the place is and its atmosphere or significance
+- which characters or factions control or are connected to it
+- important events that took place there
+
+For events, include:
+- what happened, who was involved, and the key cause/consequence
+- its narrative importance or how it triggers other events/foreshadowing
+
+For items, include:
+- what the object is and its special properties or functions
+- who possesses, hides, or seeks it
+- its role in resolving or creating plot hooks (foreshadowing)
+
+Rules:
+1. Do not invent information.
+2. Preserve uncertainty if the source text is uncertain.
+3. Merge repeated facts to maintain a clean knowledge structure.
+4. Keep the summary focused on enabling clear relationship mapping (e.g., character networks, plot hook connections).
+5. Write in clear, compact English.

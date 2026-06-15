@@ -1,0 +1,17 @@
+services:
+  neo4j:
+    image: neo4j:latest
+    container_name: story_neo4j
+    ports:
+      - "7474:7474" # HTTP (Web Console)
+      - "7687:7687" # Bolt (Python Client)
+    environment:
+      - NEO4J_AUTH=neo4j/test1234
+      # Optional: Enable APOC plugins for advanced graph features
+      - NEO4J_PLUGINS=["apoc"]
+    volumes:
+      - ./working_directory/neo4j/data:/data
+      - ./working_directory/neo4j/logs:/logs
+      - ./working_directory/neo4j/import:/var/lib/neo4j/import
+      - ./working_directory/neo4j/plugins:/plugins
+    restart: always
